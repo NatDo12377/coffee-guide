@@ -29,3 +29,8 @@ Thumbs.db
 # Cache
 .vite/
 *.local
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*

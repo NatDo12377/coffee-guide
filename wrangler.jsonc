@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "coffee-guide",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-12-19",
+  "upload_source_maps": false,
+  "assets": {
+    // Output of `npm run build:worker` (Vite build with base "/")
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Only /api/* reaches the Worker first; every other path is served straight from ./dist
+    "run_worker_first": ["/api/*"]
+  },
+  // Rate limiting binding: period can only be 10 or 60 seconds, and counting is
+  // approximate and per Cloudflare location (not a precise global counter).
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        // ⚠️ limit 10 / period 10 ใช้สำหรับฝึกยิงเทสต์ 429 เท่านั้น
+        // ต้องขยับขึ้นก่อนเปิดให้ผู้ใช้จริง (เช่น limit 60 / period 60) เพราะการนับเป็นแบบประมาณ แยกตาม Cloudflare location
+        "limit": 10,
+        "period": 10
+      }
+    }
+  ]
+}

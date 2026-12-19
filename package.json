@@ -7,7 +7,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:worker": "vite build --mode worker",
+    "dev:worker": "npm run build:worker && wrangler dev",
+    "deploy:worker": "npm run build:worker && wrangler deploy",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -18,9 +22,10 @@
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "wrangler": "^4.176.0"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.19.0"
   }
 }

@@ -278,7 +278,6 @@ const CALC_PRESETS = {
     step: 0.1,
     defaultDose: 18,
     ratioMode: 'yield',
-    absorption: 0,
     hint: 'Ratio ของ Espresso นับจากน้ำหนักช็อตที่ได้ในแก้ว ไม่ได้นับน้ำที่เติม · Ristretto ~1:1–1:1.5 · Normale ~1:2 · Lungo ~1:2.5–1:3 ขึ้นไป',
     yieldNote: '',
   },
@@ -291,7 +290,6 @@ const CALC_PRESETS = {
     step: 0.5,
     defaultDose: 15,
     ratioMode: 'water',
-    absorption: 2,
     hint: 'Ratio คือน้ำในกระเปาะล่างเทียบกับผงในกรวย ขนาดกรวยมักกำหนดปริมาณผงไว้แล้ว และต้องเติมน้ำให้ต่ำกว่าวาล์วนิรภัยเสมอ',
     yieldNote: 'มีน้ำบางส่วนค้างอยู่ใต้กรวย ปริมาณที่ได้จริงอาจน้อยกว่านี้เล็กน้อย',
   },
@@ -304,7 +302,6 @@ const CALC_PRESETS = {
     step: 0.5,
     defaultDose: 15,
     ratioMode: 'water',
-    absorption: 2,
     hint: 'จุดเริ่มต้นยอดนิยมคือ 1:15–1:17 · ลด Ratio ถ้าอยากได้บอดี้หนาขึ้น · เพิ่ม Ratio ถ้าอยากได้รสใสขึ้น',
     yieldNote: 'ผงกาแฟจะอุ้มน้ำไว้ราว 2 เท่าของน้ำหนักตัวเอง',
   },
@@ -317,7 +314,6 @@ const CALC_PRESETS = {
     step: 0.5,
     defaultDose: 20,
     ratioMode: 'water',
-    absorption: 2,
     hint: 'แช่ 4 นาทีด้วยผงบดหยาบ · 1:12–1:14 บอดี้หนัก เหมาะใส่นม · 1:15–1:16 ดื่มดำได้สบาย',
     yieldNote: 'ผงกาแฟจะอุ้มน้ำไว้ราว 2 เท่าของน้ำหนักตัวเอง',
   },
@@ -330,7 +326,6 @@ const CALC_PRESETS = {
     step: 0.5,
     defaultDose: 50,
     ratioMode: 'water',
-    absorption: 2,
     hint: 'ค่าเริ่มต้น 1:15 คือแบบพร้อมดื่ม ถ้าชอบแบบหัวเชื้อ (Concentrate) ลด Ratio ลงไปแถว 1:8 แล้วเจือจางด้วยน้ำหรือนมก่อนดื่ม · ใช้ผงบดหยาบ แช่ในตู้เย็น 12–18 ชั่วโมง',
     yieldNote: 'ผงกาแฟอุ้มน้ำไว้ราว 2 เท่า กรองด้วยผ้าขาวบางหรือกระดาษกรอง',
   },
@@ -548,90 +543,6 @@ const BEAN_ROAST_OPTIONS = [
   ...ROAST_LEVELS.map((roast) => ({ id: roast.id, label: roast.nameTh })),
 ];
 
-const DIAL_IN_ROAST = {
-  light: {
-    temp: [93, 96],
-    ratio: { espresso: 2.4, moka: 11, pourover: 16.5, frenchpress: 16, coldbrew: 14 },
-    tips: {
-      espresso: 'คั่วอ่อนสกัดยาก ใช้น้ำช่วงบนและบดละเอียดขึ้นเล็กน้อย ถ้ายังเปรี้ยวแหลมให้ยืดเวลาสกัดอีกเล็กน้อย',
-      moka: 'คั่วอ่อนใน Moka Pot มักเปรี้ยวจัด ใช้น้ำร้อนจัดตั้งแต่แรก และบดละเอียดขึ้นเล็กน้อย',
-      pourover: 'Bloom ราว 45 วินาที แล้วเทต่อเนื่องด้วยน้ำช่วงบน เพื่อดึงความหวานและกลิ่นผลไม้',
-      frenchpress: 'แช่ให้ครบ 4–5 นาทีด้วยน้ำช่วงบน จะได้ความหวานและกลิ่นผลไม้ชัดขึ้น',
-      coldbrew: 'น้ำเย็นดึงรสจากคั่วอ่อนได้ช้า แช่ในตู้เย็นช่วงปลายราว 16–18 ชม.',
-    },
-  },
-  medium: {
-    temp: [90, 94],
-    ratio: { espresso: 2, moka: 10, pourover: 16, frenchpress: 15, coldbrew: 15 },
-    tips: {
-      espresso: 'ตั้งเป้าเวลาสกัด 25–30 วินาที แล้วจูนด้วยเบอร์บด: ไหลเร็วให้บดละเอียดขึ้น ไหลช้าให้บดหยาบลง',
-      moka: 'ใช้ไฟกลางค่อนอ่อน และยกลงทันทีที่สีกาแฟเริ่มจางเป็นสีเหลือง',
-      pourover: 'ถ้ารสแบนลองเพิ่มอุณหภูมิ 1–2°C ถ้าขมค้างให้บดหยาบขึ้นเล็กน้อย',
-      frenchpress: 'แช่ 4 นาทีแล้วช้อนฟองออก ได้รสกลมกล่อม ใส่นมแล้วยังเข้มพอ',
-      coldbrew: 'แช่ราว 12–16 ชม. ได้รสช็อกโกแลตและคาราเมล ดื่มง่าย',
-    },
-  },
-  'medium-dark': {
-    temp: [88, 92],
-    ratio: { espresso: 1.8, moka: 9.5, pourover: 15.5, frenchpress: 15, coldbrew: 15 },
-    tips: {
-      espresso: 'ใช้อุณหภูมิช่วงล่าง จะได้บอดี้แน่น หวานแบบช็อกโกแลต และขมไม่ค้าง',
-      moka: 'ใช้ไฟอ่อนกว่าปกติ แล้วยกลงเร็วขึ้นเล็กน้อย กันรสขมไหม้ช่วงท้าย',
-      pourover: 'บดหยาบขึ้นเล็กน้อยและใช้น้ำช่วงล่าง เพื่อไม่ให้ความขมกลบความหวาน',
-      frenchpress: 'กดก้านแล้วรินออกทันที คั่วระดับนี้สกัดต่อในเหยือกจนขมได้เร็ว',
-      coldbrew: 'แช่ราว 12–14 ชม. ก็พอ รสเข้มหนาเหมาะผสมนม',
-    },
-  },
-  dark: {
-    temp: [85, 90],
-    ratio: { espresso: 1.7, moka: 9, pourover: 15, frenchpress: 14, coldbrew: 15 },
-    tips: {
-      espresso: 'ใช้อุณหภูมิช่วงล่างและอย่าลากช็อตนาน เพื่อลดความขมฝาด เหมาะทำเมนูนม',
-      moka: 'ใช้ไฟอ่อน และยกลงทันทีเมื่อเริ่มมีเสียงฟู่ เพราะคั่วเข้มขมไหม้ได้ง่ายที่สุด',
-      pourover: 'บดหยาบขึ้นและเทให้จบเร็วขึ้น ราว 2:30 นาที เพื่อเลี่ยงรสขมแห้ง',
-      frenchpress: 'ลดเวลาแช่เหลือ 3–4 นาที แล้วรินออกทันที',
-      coldbrew: 'แช่ราว 12 ชม. ก็พอ แช่นานกว่านี้มักได้รสขมแบบไม้',
-    },
-  },
-};
-
-const DIAL_IN_SPECIES = {
-  arabica: {
-    label: 'Arabica',
-    temp: [90, 96],
-    tips: {
-      espresso: 'อาราบิก้าตอบสนองต่ออุณหภูมิชัด ปรับทีละ 1°C: เปรี้ยวไปให้เพิ่ม ขมไปให้ลด',
-      moka: 'อาราบิก้าใน Moka Pot จะหวานชัดขึ้น ถ้ายกลงทันทีที่สีกาแฟเริ่มจาง',
-      pourover: 'อาราบิก้าตอบสนองต่ออุณหภูมิชัด ปรับทีละ 1–2°C เพื่อดึงกลิ่นผลไม้หรือความหวานที่ต้องการ',
-      frenchpress: 'แช่ครบ 4 นาทีแล้วช้อนฟองออก จะได้รสสะอาดและเห็นโน้ตของเมล็ดชัดขึ้น',
-      coldbrew: 'Cold Brew ทำให้อาราบิก้าหวานนุ่ม เปรี้ยวน้อยกว่าชงร้อน',
-    },
-  },
-  robusta: {
-    label: 'Robusta',
-    temp: [88, 92],
-    ratioCap: { espresso: 1.8, moka: 9, pourover: 15, frenchpress: 14, coldbrew: 15 },
-    tips: {
-      espresso: 'โรบัสต้าให้ Crema หนาและบอดี้แน่น ระวังอย่าสกัดนาน เพื่อไม่ให้ขมค้าง',
-      moka: 'โรบัสต้าใน Moka Pot เข้มจัด เหมาะทำกาแฟนมหรือกาแฟเย็น ใช้ไฟอ่อนเพื่อลดความขมฝาด',
-      pourover: 'โรบัสต้ากับดริป: บดหยาบขึ้นเล็กน้อยและเทให้จบเร็ว เพื่อลดความขมฝาด',
-      frenchpress: 'แช่ไม่เกิน 4 นาที แล้วรินออกทันที เพราะโรบัสต้าขมฝาดได้เร็ว',
-      coldbrew: 'Cold Brew ช่วยลดความขมของโรบัสต้าได้ดี แช่ราว 12–14 ชม. ก็พอ',
-    },
-  },
-  blend: {
-    label: 'Blend',
-    temp: [90, 94],
-    tips: {
-      espresso: 'Blend ส่วนใหญ่ออกแบบมาเพื่อ Espresso จูนด้วยเบอร์บดก่อน ถ้าขมฝาดให้ลดอุณหภูมิลง 1°C',
-      moka: 'Blend ที่ผสมโรบัสต้าเข้ากับ Moka Pot ได้ดี ได้บอดี้หนา เหมาะทำกาแฟนม',
-      pourover: 'Blend ที่ผสมโรบัสต้าจะเข้มและขมกว่า ถ้าขมฝาดให้ลดอุณหภูมิลง 1°C หรือเทให้จบเร็วขึ้น',
-      frenchpress: 'Blend ให้บอดี้หนาใน French Press ถ้าขมไปให้ลดเวลาแช่ลงเล็กน้อย',
-      coldbrew: 'Blend ที่ผสมโรบัสต้าให้ Cold Brew บอดี้หนา เหมาะผสมนม',
-    },
-  },
-};
-
 /* ============================================================
    2) HELPERS
    ============================================================ */
@@ -715,152 +626,84 @@ function parseDose(raw) {
   return { value: roundTo(numeric, 1), warning: '' };
 }
 
-function getStrengthLabel(ratio, ratioMode = 'water') {
-  if (ratioMode === 'yield') {
-    if (ratio <= 1.5) {
-      return { level: 5, label: 'Ristretto', desc: 'ช็อตสั้น เข้มข้นสุด บอดี้แน่น หวาน ขมน้อย (~1:1–1:1.5)' };
-    } else if (ratio < 2.5) {
-      return { level: 4, label: 'Normale', desc: 'ช็อตมาตรฐาน สมดุลระหว่างความเข้มข้นกับความหวาน (~1:2)' };
-    } else {
-      return { level: 3, label: 'Lungo', desc: 'ช็อตยาว เนื้อบางลง สกัดมากขึ้น ความขมเด่นขึ้น (~1:2.5–1:3 ขึ้นไป)' };
-    }
-  }
-  if (ratio <= 3.5) {
-    return { level: 5, label: 'เข้มข้นมาก', desc: 'ระดับ Espresso เนื้อแน่น เข้มข้น เหมาะเป็นฐานเมนูนม' };
-  } else if (ratio < 12) {
-    return { level: 4, label: 'เข้มข้น', desc: 'เข้มแบบ Moka Pot หรือหัวเชื้อ Cold Brew ผสมน้ำหรือนมได้' };
-  } else if (ratio < 15) {
-    return { level: 3, label: 'เข้ม บอดี้หนา', desc: 'ดื่มดำได้ รสชาติชัด เนื้อสัมผัสหนักแน่น' };
-  } else if (ratio <= 17) {
-    return { level: 2, label: 'สมดุล', desc: 'จุดกลางยอดนิยม เปรี้ยว หวาน ขม กลมกล่อมพอดี' };
-  } else {
-    return { level: 1, label: 'ใสสะอาด', desc: 'เบา ใส ดื่มง่าย รับรู้โน้ตกลิ่นรสละเอียดได้ชัดขึ้น' };
-  }
+/* ---------- Brew calculation API (formulas live in worker/calculator.js) ---------- */
+
+const API_CALCULATE_URL = '/api/calculate';
+const API_DEBOUNCE_MS = 250;
+const DEFAULT_RETRY_AFTER_SECONDS = 10;
+
+function parseRetryAfter(headerValue) {
+  if (!headerValue) return DEFAULT_RETRY_AFTER_SECONDS;
+  const seconds = Number(headerValue);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.max(1, Math.ceil(seconds));
+  const retryDate = Date.parse(headerValue);
+  if (Number.isFinite(retryDate)) return Math.max(1, Math.ceil((retryDate - Date.now()) / 1000));
+  return DEFAULT_RETRY_AFTER_SECONDS;
 }
 
-const ESPRESSO_MIN_TEMP = 86;
+// Sends the current inputs to POST /api/calculate: debounced, and an older request is
+// aborted whenever the inputs change, so only the latest answer is shown.
+function useBrewCalculation({ method, dose, ratio, species, roast }) {
+  const [result, setResult] = useState(null);
+  const [status, setStatus] = useState('loading'); // 'loading' | 'success' | 'error' | 'rate_limited'
+  const [errorMessage, setErrorMessage] = useState('');
+  const [retryWait, setRetryWait] = useState(0);
+  const [retryAfter, setRetryAfter] = useState(0);
+  const [attempt, setAttempt] = useState(0);
 
-const LIGHT_ROAST_COMPENSATION = {
-  espresso: 'บดละเอียดขึ้นเล็กน้อยและใช้อุณหภูมิช่วงบนของช่วงที่แนะนำ',
-  moka: 'ใช้น้ำร้อนจัดตั้งแต่แรกและบดละเอียดขึ้นเล็กน้อย',
-  pourover: 'บดละเอียดขึ้นเล็กน้อยและใช้อุณหภูมิช่วงบนของช่วงที่แนะนำ',
-  frenchpress: 'ใช้อุณหภูมิช่วงบนของช่วงที่แนะนำและแช่ให้ครบเวลา',
-  coldbrew: 'แช่ในตู้เย็นช่วงปลายราว 16–18 ชม.',
-};
+  useEffect(() => {
+    const controller = new AbortController();
+    setStatus('loading');
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(API_CALCULATE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ method, dose, ratio, species, roast }),
+          signal: controller.signal,
+        });
+        const payload = await response.json().catch(() => null);
+        if (controller.signal.aborted) return;
 
-function getRatioAdvice(methodId, isRobusta, roast, recommendedRatio) {
-  const preset = CALC_PRESETS[methodId];
-  const isShot = preset.ratioMode === 'yield';
-  const rec = formatRatio(recommendedRatio);
-  const std = formatRatio(preset.defaultRatio);
-
-  if (isRobusta && roast === 'light') {
-    return `จุดสมดุลของโรบัสต้าคั่วอ่อน: ใช้ ${rec} (มาตรฐาน ${std}) เพื่อคุมความขมฝาดของโรบัสต้าเป็นหลัก แล้วชดเชยความเปรี้ยวของคั่วอ่อนด้วยการ${LIGHT_ROAST_COMPENSATION[methodId]} แทนการ${isShot ? 'ลากช็อตให้ยาวขึ้น' : 'เพิ่มปริมาณน้ำ'}`;
-  }
-  if (recommendedRatio === preset.defaultRatio) {
-    return `Ratio แนะนำ ${rec} เท่ากับค่ามาตรฐานของ ${preset.label} ใช้เป็นจุดตั้งต้นได้เลย แล้วจูนต่อด้วยเบอร์บด อุณหภูมิ หรือเวลาสกัด`;
-  }
-  if (recommendedRatio > preset.defaultRatio) {
-    return isShot
-      ? `ลากช็อตยาวขึ้นเป็น ${rec} (มาตรฐาน ${std}) เพื่อดึงการสกัดเพิ่มและลดความเปรี้ยวแหลม`
-      : `ใช้น้ำมากขึ้นเป็น ${rec} (มาตรฐาน ${std}) เพื่อดึงการสกัดเพิ่ม ให้ความหวานและกลิ่นผลไม้ชัดขึ้น`;
-  }
-  if (methodId === 'coldbrew' && roast === 'light') {
-    return `ใช้ Ratio เข้มขึ้นเป็น ${rec} (มาตรฐาน ${std}) เพราะน้ำเย็นดึงรสจากคั่วอ่อนได้ช้า`;
-  }
-  return isShot
-    ? `ตัดช็อตสั้นลงเป็น ${rec} (มาตรฐาน ${std}) จะได้บอดี้แน่นและคุมความขมฝาดไม่ให้ค้าง`
-    : `ใช้ Ratio เข้มขึ้นเป็น ${rec} (มาตรฐาน ${std}) ได้รสหนักแน่น และคุมความขมช่วงท้ายไม่ให้เด่นเกิน`;
-}
-
-function getDialInGuide(methodId, species, roast) {
-  if (species === 'none' && roast === 'none') return null;
-
-  const preset = CALC_PRESETS[methodId];
-  const roastData = roast !== 'none' ? DIAL_IN_ROAST[roast] : null;
-  const roastInfo = roast !== 'none' ? ROAST_LEVELS.find((item) => item.id === roast) : null;
-  const speciesData = species !== 'none' ? DIAL_IN_SPECIES[species] : null;
-  const isRobusta = species === 'robusta';
-  const needsGentleHeat = isRobusta || roast === 'medium-dark' || roast === 'dark';
-
-  let temperature;
-  if (methodId === 'coldbrew') {
-    temperature = {
-      value: 'น้ำเย็น / อุณหภูมิห้อง (แช่ 12–18 ชม.)',
-      note: 'ห้ามใช้น้ำร้อน แช่ในตู้เย็นแล้วกรองด้วยผ้าขาวบางหรือกระดาษกรอง',
-    };
-  } else if (methodId === 'moka') {
-    temperature = {
-      value: 'น้ำร้อนจัด (~90°C ขึ้นไป) เติมกระเปาะล่าง',
-      note: needsGentleHeat
-        ? 'ความร้อนของ Moka Pot คุมที่ไฟ: เมล็ดนี้ใช้ไฟอ่อนลงและยกลงเร็วขึ้น เพื่อลดความขมฝาด'
-        : 'ความร้อนของ Moka Pot คุมที่ไฟ: ใช้ไฟกลางค่อนอ่อนให้กาแฟไหลช้าและสม่ำเสมอ',
-    };
-  } else {
-    const [baseLow, baseHigh] = roastData ? roastData.temp : speciesData.temp;
-    let low = baseLow;
-    let high = baseHigh;
-    if (isRobusta && roastData) {
-      low -= 2;
-      high -= 1;
-    }
-    if (methodId === 'espresso') {
-      // Espresso floor: never raise the lower bound above this roast's own normal lower bound.
-      const espressoFloor = Math.min(ESPRESSO_MIN_TEMP, baseLow);
-      low = Math.max(low, espressoFloor);
-      high = Math.max(high, low + 2);
-    }
-
-    const lowDrop = baseLow - low;
-    const highDrop = baseHigh - high;
-    const formatDrop = (a, b) => (a === b ? `${a}°C` : `${Math.min(a, b)}–${Math.max(a, b)}°C`);
-
-    let note;
-    if (isRobusta && roastData) {
-      if (lowDrop === 0 && highDrop > 0) {
-        note = `ขอบล่างคงไว้ที่ ${low}°C ซึ่งต่ำสุดที่แนะนำสำหรับ ${preset.label} แล้ว จึงคุมอุณหภูมิช่วงล่างและลดขอบบนลง ${highDrop}°C (ช่วงปกติของ${roastInfo.nameTh} ${baseLow}–${baseHigh}°C) เพื่อลดความขมฝาดของโรบัสต้า`;
-      } else {
-        note = `ต่ำกว่าช่วงปกติของ${roastInfo.nameTh} (${baseLow}–${baseHigh}°C) ลง ${formatDrop(lowDrop, highDrop)} เพราะโรบัสต้าสกัดง่ายและขมฝาดเร็ว ระวังอย่าสกัดนาน`;
+        if (response.status === 429) {
+          const wait = parseRetryAfter(response.headers.get('Retry-After'));
+          setRetryWait(wait);
+          setRetryAfter(wait);
+          setErrorMessage(payload?.error?.message || 'คำขอถี่เกินกำหนด กรุณารอสักครู่แล้วลองใหม่');
+          setStatus('rate_limited');
+          return;
+        }
+        if (!response.ok || !payload || payload.ok !== true) {
+          setErrorMessage(payload?.error?.message || `เซิร์ฟเวอร์ตอบกลับผิดพลาด (HTTP ${response.status})`);
+          setStatus('error');
+          return;
+        }
+        setResult(payload.data);
+        setErrorMessage('');
+        setStatus('success');
+      } catch (error) {
+        if (controller.signal.aborted || error?.name === 'AbortError') return;
+        setErrorMessage('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+        setStatus('error');
       }
-    } else if (isRobusta) {
-      note = 'โรบัสต้าสกัดง่าย ใช้อุณหภูมิช่วงล่างและระวังอย่าสกัดนาน เพื่อลดความขมฝาด';
-    } else if (roastInfo) {
-      note = `ช่วงมาตรฐานสำหรับ${roastInfo.nameTh}`;
-    } else {
-      note = 'เลือกระดับการคั่วเพิ่ม เพื่อให้ช่วงอุณหภูมิแคบและแม่นขึ้น';
-    }
-    if (methodId === 'espresso') {
-      note += ' · ตั้งที่ระบบคุมอุณหภูมิ (PID) ของเครื่อง ถ้ามี';
-    }
-    temperature = { value: `${low}–${high}°C`, note };
-  }
+    }, API_DEBOUNCE_MS);
 
-  let recommendedRatio = roastData
-    ? roastData.ratio[methodId]
-    : isRobusta
-      ? DIAL_IN_SPECIES.robusta.ratioCap[methodId]
-      : preset.defaultRatio;
-  if (isRobusta && roastData) {
-    recommendedRatio = Math.min(recommendedRatio, DIAL_IN_SPECIES.robusta.ratioCap[methodId]);
-  }
-  recommendedRatio = clamp(
-    roundTo(Math.round(recommendedRatio / preset.step) * preset.step, 1),
-    preset.minRatio,
-    preset.maxRatio
-  );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [method, dose, ratio, species, roast, attempt]);
 
-  const tips = [getRatioAdvice(methodId, isRobusta, roast, recommendedRatio)];
-  // Robusta + light roast pull in opposite directions, so show one balanced line only.
-  if (!(isRobusta && roast === 'light')) {
-    if (roastData) tips.push(roastData.tips[methodId]);
-    if (speciesData) tips.push(speciesData.tips[methodId]);
-  }
+  // Count down the Retry-After seconds after a 429.
+  useEffect(() => {
+    if (status !== 'rate_limited' || retryAfter <= 0) return undefined;
+    const timer = setTimeout(() => setRetryAfter((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [status, retryAfter]);
 
-  const beanLabel = [speciesData ? speciesData.label : null, roastInfo ? roastInfo.nameTh : null]
-    .filter(Boolean)
-    .join(' · ');
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
 
-  return { beanLabel, temperature, tips, recommendedRatio };
+  return { result, status, errorMessage, retryWait, retryAfter, retry };
 }
 
 function scrollToSection(id) {
@@ -1152,6 +995,11 @@ const GLOBAL_CSS = `
 .cb-result-panel { background: var(--cb-green); color: #FFFFFF; border-radius: 24px; }
 .cb-result-item { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; }
 .cb-result-muted { color: rgba(255, 255, 255, 0.72); }
+.cb-result-item { transition: opacity .2s ease; }
+.cb-results-loading .cb-result-item, .cb-dimmed { opacity: 0.6; }
+.cb-status-line { min-height: 1.25rem; line-height: 1.25rem; margin: 0; }
+.cb-api-alert { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 16px; }
+.cb-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .cb-strength-seg { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); transition: background-color .3s ease; }
 .cb-strength-seg.is-on { background: #E3B597; }
 
@@ -1998,28 +1846,33 @@ function CalculatorSection() {
 
   const safeRatio = clamp(ratio, preset.minRatio, preset.maxRatio);
   const sliderFill = ((safeRatio - preset.minRatio) / (preset.maxRatio - preset.minRatio)) * 100;
-  const strength = getStrengthLabel(safeRatio, preset.ratioMode);
   const isYieldMode = preset.ratioMode === 'yield';
 
-  const results = useMemo(() => {
-    if (preset.ratioMode === 'yield') {
-      const targetYield = Math.max(0, roundTo(dose * safeRatio, 1));
-      return { water: null, brewYield: targetYield };
-    }
-    const water = Math.max(0, Math.round(dose * safeRatio));
-    const brewYield = Math.max(0, Math.round(water - dose * preset.absorption));
-    return { water, brewYield };
-  }, [dose, safeRatio, preset]);
+  const { result, status, errorMessage, retryWait, retryAfter, retry } = useBrewCalculation({
+    method,
+    dose,
+    ratio: safeRatio,
+    species: beanSpecies,
+    roast: beanRoast,
+  });
+
+  // Render the last answer from its own meta, so an older answer shown while the next
+  // request is loading never mixes with the newly selected method.
+  const shownMethod = result ? result.meta.method : method;
+  const shownPreset = CALC_PRESETS[shownMethod];
+  const shownIsYield = shownPreset.ratioMode === 'yield';
+  const strength = result ? result.strength : { level: 0, label: '—', desc: 'กำลังคำนวณจากเซิร์ฟเวอร์…' };
+  const isLoading = status === 'loading';
+  const isRateLimited = status === 'rate_limited';
+  const hasError = status === 'error' || isRateLimited;
 
   const showResetDose = dose !== preset.defaultDose || Boolean(doseWarning);
   const showResetRatio = roundTo(safeRatio, 1) !== preset.defaultRatio;
 
-  const dialIn = useMemo(
-    () => getDialInGuide(method, beanSpecies, beanRoast),
-    [method, beanSpecies, beanRoast]
-  );
+  const dialIn = result ? result.dialIn : null;
+  const dialInMatchesMethod = Boolean(dialIn) && result.meta.method === method;
   const hasBeanSelection = beanSpecies !== 'none' || beanRoast !== 'none';
-  const showApplyDialInRatio = Boolean(dialIn) && roundTo(safeRatio, 1) !== dialIn.recommendedRatio;
+  const showApplyDialInRatio = dialInMatchesMethod && roundTo(safeRatio, 1) !== dialIn.recommendedRatio;
 
   const clearBeanSelection = () => {
     setBeanSpecies('none');
@@ -2027,7 +1880,7 @@ function CalculatorSection() {
   };
 
   const applyDialInRatio = () => {
-    if (!dialIn) return;
+    if (!dialInMatchesMethod) return;
     setRatio(clamp(dialIn.recommendedRatio, preset.minRatio, preset.maxRatio));
   };
 
@@ -2259,18 +2112,51 @@ function CalculatorSection() {
           <div className="lg:col-span-5">
             <div className={`cb-result-panel p-6 sm:p-8 ${dialIn ? '' : 'lg:sticky lg:top-24'}`}>
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium">ผลลัพธ์ · {preset.label}</p>
+                <p className="text-sm font-medium">ผลลัพธ์ · {shownPreset.label}</p>
                 <span className="cb-result-muted text-xs">
-                  ผง {formatNumber(dose, 1)} ก. · {formatRatio(safeRatio)}
+                  ผง {formatNumber(result ? result.meta.dose : dose, 1)} ก. ·{' '}
+                  {formatRatio(result ? result.meta.ratio : safeRatio)}
                 </span>
               </div>
 
-              <div className="mt-6 space-y-3" aria-live="polite">
-                {isYieldMode ? (
+              <div
+                className={`mt-4 space-y-3 ${isLoading ? 'cb-results-loading' : ''}`}
+                aria-live="polite"
+                aria-busy={isLoading}
+              >
+                <p className="cb-status-line cb-result-muted text-xs" aria-hidden="true">
+                  {isLoading ? 'กำลังคำนวณ…' : ''}
+                </p>
+
+                {hasError && (
+                  <div className="cb-api-alert p-4" role="group" aria-label="สถานะการคำนวณ">
+                    <p className="flex items-start gap-2 text-sm">
+                      <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        {errorMessage}
+                        {isRateLimited && ` (รอประมาณ ${retryWait} วินาที)`}
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      className="cb-btn cb-btn-light mt-3 px-4 py-2 text-sm"
+                      onClick={retry}
+                      disabled={isRateLimited && retryAfter > 0}
+                      aria-label="ลองคำนวณใหม่"
+                    >
+                      <RotateCcw size={14} aria-hidden="true" />
+                      <span aria-hidden="true">
+                        {isRateLimited && retryAfter > 0 ? `ลองใหม่ได้ใน ${retryAfter} วิ` : 'ลองใหม่'}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {shownIsYield ? (
                   <>
                     <ResultItem
                       label="น้ำหนักช็อตที่ได้ (Target Yield)"
-                      value={formatNumber(results.brewYield, 1)}
+                      value={result ? formatNumber(result.brewYield, 1) : '—'}
                       unit="กรัม"
                       note="ชั่งน้ำหนักกาแฟในแก้วระหว่างชง ตัวเลขนี้ไม่ใช่ปริมาณน้ำที่เติม"
                     />
@@ -2285,18 +2171,18 @@ function CalculatorSection() {
                   <>
                     <ResultItem
                       label="ปริมาณน้ำที่ต้องใช้"
-                      value={formatNumber(results.water)}
+                      value={result ? formatNumber(result.water) : '—'}
                       unit="มล. / กรัม"
                       note="น้ำ 1 มล. หนักประมาณ 1 กรัม ชั่งบนตาชั่งได้เลย"
                     />
                     <ResultItem
                       label="น้ำกาแฟที่ได้โดยประมาณ (Yield)"
-                      value={formatNumber(results.brewYield)}
+                      value={result ? formatNumber(result.brewYield) : '—'}
                       unit="มล."
                       note={
-                        results.brewYield === 0
+                        result && result.brewYield === 0
                           ? 'ปริมาณน้ำน้อยเกินกว่าที่ผงจะอุ้มไว้ ลองเพิ่ม Ratio'
-                          : preset.yieldNote
+                          : shownPreset.yieldNote
                       }
                     />
                   </>
@@ -2318,13 +2204,17 @@ function CalculatorSection() {
               </div>
 
               {dialIn && (
-                <div className="cb-result-item cb-fade mt-3 p-5" aria-label="คำแนะนำการจูน (Dial-in Guide)" role="region">
+                <div
+                  className={`cb-result-item cb-fade mt-3 p-5 ${isLoading ? 'cb-dimmed' : ''}`}
+                  aria-label="คำแนะนำการจูน (Dial-in Guide)"
+                  role="region"
+                >
                   <div className="flex items-center gap-2">
                     <SlidersHorizontal size={16} aria-hidden="true" />
                     <p className="text-sm font-semibold">คำแนะนำการจูน (Dial-in Guide)</p>
                   </div>
                   <p className="cb-result-muted mt-1 text-xs">
-                    {dialIn.beanLabel} · {preset.label}
+                    {dialIn.beanLabel} · {shownPreset.label}
                   </p>
 
                   <dl className="mt-4 space-y-4">
