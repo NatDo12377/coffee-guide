@@ -650,6 +650,41 @@ const formatRatio = (ratio) => `1:${roundTo(ratio, 1)}`;
 
 const normalizeText = (text) => String(text).toLowerCase().trim();
 
+// Thai transliterated words the browser's line breaker may split mid-word (e.g. "บางล็อ|ต").
+// Longest first so the regex alternation prefers "ดาร์กช็อกโกแลต" over "ช็อกโกแลต".
+const NO_BREAK_WORDS = [
+  'ดาร์กช็อกโกแลต',
+  'ช็อกโกแลตนม',
+  'ช็อกโกแลต',
+  'บางล็อต',
+  'ล็อต',
+  'อาราบิก้า',
+  'โรบัสต้า',
+  'อัลมอนด์',
+  'แอปเปิ้ล',
+  'คาราเมล',
+  'คาเฟอีน',
+  'เบอร์รี่',
+  'ซิตรัส',
+  'เชอร์รี่',
+];
+
+const NO_BREAK_PATTERN = new RegExp(`(${NO_BREAK_WORDS.join('|')})`);
+
+function formatThaiText(text) {
+  return String(text)
+    .split(NO_BREAK_PATTERN)
+    .map((part, index) =>
+      index % 2 === 1 ? (
+        <span key={index} className="whitespace-nowrap">
+          {part}
+        </span>
+      ) : (
+        part
+      )
+    );
+}
+
 const NUMERIC_PATTERN = /^[-+]?(\d+\.?\d*|\.\d+)$/;
 const THOUSANDS_PATTERN = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/;
 
@@ -1559,7 +1594,7 @@ function SpeciesCard({ species }) {
             </span>
             <div>
               <dt className="cb-muted text-xs font-medium">{label}</dt>
-              <dd className="text-sm">{species[key]}</dd>
+              <dd className="text-sm">{formatThaiText(species[key])}</dd>
             </div>
           </div>
         ))}
@@ -1606,7 +1641,7 @@ function RoastCard({ roast, queryTokens }) {
 
         <div className="mt-5">
           <h5 className="cb-muted mb-1 text-xs font-medium">ลักษณะเมล็ด</h5>
-          <p className="text-sm">{roast.beanLook}</p>
+          <p className="text-sm">{formatThaiText(roast.beanLook)}</p>
         </div>
 
         <div className="mt-5">
@@ -1637,7 +1672,7 @@ function RoastCard({ roast, queryTokens }) {
 
         <p className="cb-muted mt-auto flex items-start gap-2 pt-5 text-xs">
           <Thermometer size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {roast.brewNote}
+          <span>{formatThaiText(roast.brewNote)}</span>
         </p>
       </div>
     </article>
@@ -2538,7 +2573,9 @@ function Footer({ onNavigate }) {
         <div>
           <p className="cb-serif text-lg font-semibold">Home Brew Notes</p>
           <p className="cb-muted mt-1 text-xs">
-            ค่าทั้งหมดเป็นจุดตั้งต้น เมล็ดแต่ละล็อตและรสนิยมแต่ละคนต่างกัน ชิมแล้วปรับเป็นทางที่ดีที่สุด
+            {formatThaiText(
+              'ค่าทั้งหมดเป็นจุดตั้งต้น เมล็ดแต่ละล็อตและรสนิยมแต่ละคนต่างกัน ชิมแล้วปรับเป็นทางที่ดีที่สุด'
+            )}
           </p>
         </div>
         <button type="button" className="cb-btn cb-btn-outline self-start px-4 py-2 text-sm" onClick={() => onNavigate('hero')}>
