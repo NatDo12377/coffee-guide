@@ -45,14 +45,6 @@ npm run build     # build ไฟล์สำหรับ production ไว้ท
 npm run preview   # เปิดดูผลลัพธ์จาก dist/ ที่ http://localhost:4173/coffee-guide/
 ```
 
-## Deploy ขึ้น GitHub Pages
-
-1. Push โค้ดขึ้น branch `main`
-2. ที่หน้า repo ไปที่ **Settings → Pages** ตรง **Source** เลือก **GitHub Actions**
-3. ทุกครั้งที่ push ขึ้น `main` workflow `.github/workflows/deploy.yml` จะ build และ deploy ให้อัตโนมัติ (สั่งรันเองได้จากแท็บ **Actions** ด้วย)
-
-ตอน deploy, workflow จะตั้ง base path ตามชื่อ repo ให้เองอัตโนมัติ ถ้าจะ build เองในเครื่องแล้วเอาไปวางที่อื่น ให้แก้ `REPO_NAME` ใน `vite.config.js`
-
 ## โครงสร้างโปรเจกต์
 
 ```
